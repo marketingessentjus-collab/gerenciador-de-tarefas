@@ -1,0 +1,30 @@
+  commentAttachments: router({
+    list: publicProcedure
+      .input(z.object({ commentId: z.number() }))
+      .query(async ({ input }) => {
+        const { getCommentAttachments } = await import("./db");
+        return getCommentAttachments(input.commentId);
+      }),
+    create: publicProcedure
+      .input(z.object({ commentId: z.number(), fileName: z.string(), fileUrl: z.string(), fileKey: z.string(), fileSize: z.number(), mimeType: z.string().optional() }))
+      .mutation(async ({ ctx, input }) => {
+        if (!ctx.user) throw new Error("Not authenticated");
+        const { createCommentAttachment } = await import("./db");
+        return createCommentAttachment({
+          commentId: input.commentId,
+          fileName: input.fileName,
+          fileUrl: input.fileUrl,
+          fileKey: input.fileKey,
+          fileSize: input.fileSize,
+          mimeType: input.mimeType,
+          uploadedBy: ctx.user.id,
+        });
+      }),
+    delete: publicProcedure
+      .input(z.object({ id: z.number() }))
+      .mutation(async ({ ctx, input }) => {
+        if (!ctx.user) throw new Error("Not authenticated");
+        const { deleteCommentAttachment } = await import("./db");
+        return deleteCommentAttachment(input.id);
+      }),
+  }),
